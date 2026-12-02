@@ -7,10 +7,10 @@ Models : Logistic Regression, Decision Tree, Random Forest, XGBoost, ANN (MLP), 
 Metrics: Precision, Recall, F1, ROC-AUC, PR-AUC, Confusion Matrix (+ plots)
 
 HOW TO USE
-1. Download the Mendeley dataset and put the CSVs in DATA_DIR.
-2. Edit the CONFIG block below so file and column names match the real files.
-3. pip install pandas numpy scikit-learn matplotlib xgboost   (scikit-learn >= 1.2)
-4. python fraud_ring_model_comparison.py
+1. Place the project CSVs in data/generated.
+2. Update the CONFIG block if source file or column names differ.
+3. Install dependencies from requirements.txt.
+4. Run: python src/training/supervised_model_comparison.py
 """
 import os
 import re
@@ -46,9 +46,13 @@ except ImportError:
 warnings.filterwarnings("ignore")
 
 # ============================== CONFIG (edit me) ==============================
-PROJECT_ROOT = Path(__file__).resolve().parents[1]
-DATA_DIR = PROJECT_ROOT / "data" / "raw"
-OUT_DIR = PROJECT_ROOT / "results"
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+DATA_DIR = PROJECT_ROOT / "data" / "generated"
+RESULTS_DIR = PROJECT_ROOT / "results" / "model_comparison"
+
+#PROJECT_ROOT = Path(__file__).resolve().parents[1]
+#DATA_DIR = PROJECT_ROOT / "data" / "raw"
+#OUT_DIR = PROJECT_ROOT / "results"
 
 CUSTOMERS_FILE = "customers.csv"
 TRANSACTIONS_FILE = "transactions.csv"      # set to None if there is no transaction file
@@ -76,7 +80,7 @@ MAX_CATEGORIES = 20                         # categorical columns above this are
 # ==============================================================================
 
 TARGET = "is_fraud_ring"
-os.makedirs(OUT_DIR, exist_ok=True)
+os.makedirs(RESULTS_DIR, exist_ok=True)
 
 
 # ----------------------------- 1. Load + label --------------------------------
@@ -249,7 +253,7 @@ def main():
 
     res = pd.DataFrame(rows).set_index("Model").round(4).sort_values("F1", ascending=False)
     print("\n=== Test-set results ===\n", res.to_string())
-    res.to_csv(os.path.join(OUT_DIR, "model_comparison.csv"))
+    res.to_csv(os.path.join(RESULTS_DIR, "model_comparison.csv"))
 
     # ---------- plots ----------
     fig, ax = plt.subplots(1, 2, figsize=(13, 5))
@@ -265,7 +269,7 @@ def main():
     for a in ax:
         a.legend(fontsize=8)
     plt.tight_layout()
-    plt.savefig(os.path.join(OUT_DIR, "roc_pr_curves.png"), dpi=150)
+    plt.savefig(os.path.join(RESULTS_DIR, "roc_pr_curves.png"), dpi=150)
     plt.close()
 
     n = len(cms)
@@ -279,7 +283,7 @@ def main():
     for a in axes.ravel()[n:]:
         a.axis("off")
     plt.tight_layout()
-    plt.savefig(os.path.join(OUT_DIR, "confusion_matrices.png"), dpi=150)
+    plt.savefig(os.path.join(RESULTS_DIR, "confusion_matrices.png"), dpi=150)
     plt.close()
 
     res[["Precision", "Recall", "F1", "ROC-AUC", "PR-AUC"]].plot.bar(figsize=(11, 5))
@@ -287,7 +291,7 @@ def main():
     plt.ylim(0, 1.05)
     plt.xticks(rotation=20, ha="right")
     plt.tight_layout()
-    plt.savefig(os.path.join(OUT_DIR, "metric_comparison.png"), dpi=150)
+    plt.savefig(os.path.join(RESULTS_DIR, "metric_comparison.png"), dpi=150)
     plt.close()
 
     # feature importance for tree models
@@ -298,11 +302,11 @@ def main():
             imp = pd.Series(pipe.named_steps["clf"].feature_importances_, index=names)
             imp.nlargest(15).sort_values().plot.barh(figsize=(7, 5), title=f"{name} - top features")
             plt.tight_layout()
-            plt.savefig(os.path.join(OUT_DIR, f"feature_importance_{name.replace(' ', '_').lower()}.png"),
+            plt.savefig(os.path.join(RESULTS_DIR, f"feature_importance_{name.replace(' ', '_').lower()}.png"),
                         dpi=150)
             plt.close()
 
-    print(f"\nSaved tables and plots to {OUT_DIR}/")
+    print(f"\nSaved tables and plots to {RESULTS_DIR}/")
 
 
 if __name__ == "__main__":
