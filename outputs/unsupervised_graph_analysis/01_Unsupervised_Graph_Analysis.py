@@ -14,37 +14,33 @@ and may require adaptation before running outside Google Colab.
 
 # %% [notebook cell 0]
 # ============================================================
-# REPOSITORY SETUP — NO PERSONAL GOOGLE DRIVE PATHS
+# REPOSITORY SETUP — SHARED TEAM FOLDER STRUCTURE
 # ============================================================
-# This notebook is designed to run from the project GitHub repository.
-# If opened directly from GitHub in Google Colab, the repository is
-# cloned automatically. If already running inside a local clone, it
-# reuses that repository folder.
+# This script is expected to be located at:
+#   PROJECT_ROOT / "src" / "training" / <this file>
+#
+# Input datasets are read from:
+#   PROJECT_ROOT / "data" / "generated"
+#
+# All analysis outputs are saved under:
+#   PROJECT_ROOT / "results" / "unsupervised_graph"
 
 from pathlib import Path
 import os
-import subprocess
 
-REPO_URL = "https://github.com/sheetal0101/fraudRingDetection.git"
-REPO_DIR = Path("/content/fraudRingDetection")
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
+REPO_ROOT = PROJECT_ROOT  # Retained as an alias for existing notebook cells.
 
-# Reuse an existing repository checkout where possible.
-possible_roots = [Path.cwd(), *Path.cwd().parents]
-REPO_ROOT = next(
-    (p for p in possible_roots if (p / ".git").exists()),
-    None
-)
+DATA_DIR = PROJECT_ROOT / "data" / "generated"
+RESULTS_DIR = PROJECT_ROOT / "results" / "unsupervised_graph"
 
-if REPO_ROOT is None:
-    if not REPO_DIR.exists():
-        subprocess.run(
-            ["git", "clone", REPO_URL, str(REPO_DIR)],
-            check=True
-        )
-    REPO_ROOT = REPO_DIR
+# Keep the existing variable names used throughout this exported file,
+# while directing all outputs to the team's agreed results directory.
+OUTPUT_DIR = RESULTS_DIR
+VISUAL_DIR = OUTPUT_DIR / "visualizations"
+FINAL_CHARTS_DIR = VISUAL_DIR / "final_charts"
 
-# Locate the folder containing all eight required source CSV files.
-REQUIRED_INPUT_FILES = {
+required_input_files = {
     "customers.csv",
     "customer_relationships.csv",
     "devices.csv",
@@ -55,68 +51,24 @@ REQUIRED_INPUT_FILES = {
     "transactions.csv",
 }
 
-dataset_candidates = []
-for customers_file in REPO_ROOT.rglob("customers.csv"):
-    candidate = customers_file.parent
-    if REQUIRED_INPUT_FILES.issubset({p.name for p in candidate.iterdir() if p.is_file()}):
-        dataset_candidates.append(candidate)
-
-if not dataset_candidates:
+missing_files = sorted(
+    file_name for file_name in required_input_files
+    if not (DATA_DIR / file_name).is_file()
+)
+if missing_files:
     raise FileNotFoundError(
-        "Could not find one folder containing all eight required CSV files "
-        "inside the repository. Check that the files are committed to GitHub."
+        f"Missing required input files in {DATA_DIR}: {missing_files}"
     )
-
-# Prefer the explicitly named dataset folder when present.
-named_candidates = [
-    p for p in dataset_candidates
-    if p.name.lower() == "fraud_ring_revised_dataset"
-]
-if len(named_candidates) == 1:
-    DATA_DIR = named_candidates[0]
-elif len(dataset_candidates) == 1:
-    DATA_DIR = dataset_candidates[0]
-else:
-    raise RuntimeError(
-        "More than one folder contains all eight source CSV files. "
-        "Please keep one authoritative dataset folder or set DATA_DIR manually. "
-        f"Candidates: {[str(p) for p in dataset_candidates]}"
-    )
-
-OUTPUT_DIR = REPO_ROOT / "outputs" / "unsupervised_graph_analysis"
-VISUAL_DIR = OUTPUT_DIR / "visualizations"
-FINAL_CHARTS_DIR = VISUAL_DIR / "final_charts"
 
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 VISUAL_DIR.mkdir(parents=True, exist_ok=True)
 FINAL_CHARTS_DIR.mkdir(parents=True, exist_ok=True)
 
-print("Repository:", REPO_ROOT)
+print("Repository:", PROJECT_ROOT)
 print("Input datasets:", DATA_DIR)
-print("Analysis outputs:", OUTPUT_DIR)
+print("Analysis outputs:", RESULTS_DIR)
 print("Visualizations:", VISUAL_DIR)
 print("All eight input CSV files found.")
-
-
-# ============================================================================
-# ## Running this notebook from GitHub
-#
-# Run the first setup cell before the analysis. It locates the project repository (or clones it in Google Colab), finds the folder containing all eight source CSV files, and defines shared input/output paths. No personal Google Drive mount is required.
-#
-# Source CSVs are read from `DATA_DIR`. Generated analysis files are saved under `outputs/unsupervised_graph_analysis/`, with visualizations under its `visualizations/` subfolder.
-#
-# Some later cells are historical export, inspection, or manual-upload workflows. They are retained from the original notebook; they may need their referenced optional files to be present before those particular cells are run.
-# ============================================================================
-
-
-# ============================================================================
-# ### Connecting Google Drive to Colab
-# Run the cell below to mount your Google Drive. This will allow you to access files stored in your "My Drive" folder directly from this notebook.
-# ============================================================================
-
-
-# %% [notebook cell 3]
-# Google Drive mounting removed. Repository paths are defined in the first setup cell.
 
 
 # %% [notebook cell 4]
