@@ -1,11 +1,10 @@
-"""Train random-forest models for transaction fraud detection."""
+"""Train XGBoost models for transaction fraud detection."""
 
 from pathlib import Path
 
 import joblib
 import pandas as pd
 from sklearn.compose import ColumnTransformer
-from sklearn.ensemble import RandomForestClassifier
 from sklearn.impute import SimpleImputer
 from sklearn.metrics import (
     accuracy_score,
@@ -18,11 +17,12 @@ from sklearn.metrics import (
 from sklearn.model_selection import train_test_split
 from sklearn.pipeline import Pipeline
 from sklearn.preprocessing import OneHotEncoder
+from xgboost import XGBClassifier
 
 
-PROJECT_ROOT = Path(__file__).resolve().parents[2]
+PROJECT_ROOT = Path(__file__).resolve().parents[3]
 DATA_DIR = PROJECT_ROOT / "data" / "generated"
-RESULTS_DIR = PROJECT_ROOT / "results" / "random_forest"
+RESULTS_DIR = PROJECT_ROOT / "results" / "xgboost"
 
 SEED = 42
 TEST_SIZE = 0.25
@@ -114,7 +114,7 @@ def add_entity_frequency_features(
     return train_features, test_features
 
 
-def build_model(random_state: int) -> Pipeline:
+def build_model(random_state: int, scale_pos_weight: float) -> Pipeline:
     numeric_pipeline = Pipeline(
         steps=[("imputer", SimpleImputer(strategy="median"))]
     )
@@ -136,11 +136,19 @@ def build_model(random_state: int) -> Pipeline:
             ("preprocessing", preprocessing),
             (
                 "classification",
-                RandomForestClassifier(
+                XGBClassifier(
+                    objective="binary:logistic",
+                    eval_metric="logloss",
                     n_estimators=300,
-                    class_weight="balanced_subsample",
+                    learning_rate=0.05,
+                    max_depth=6,
+                    subsample=0.8,
+                    colsample_bytree=0.8,
+                    scale_pos_weight=scale_pos_weight,
+                    tree_method="hist",
                     n_jobs=-1,
                     random_state=random_state,
+                    verbosity=0,
                 ),
             ),
         ]
@@ -155,10 +163,10 @@ def main() -> None:
     labels = transactions["is_fraud"].astype(int)
 
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
-    metrics_file = RESULTS_DIR / "random_forest_metrics.csv"
+    metrics_file = RESULTS_DIR / "xgboost_metrics.csv"
     all_metrics = []
 
-    print("RANDOM FOREST FRAUD DETECTION")
+    print("XGBOOST FRAUD DETECTION")
     print(f"Training runs: {TRAINING_RUNS}")
     print(f"Split per run: {1 - TEST_SIZE:.0%} train / {TEST_SIZE:.0%} test")
 
@@ -174,11 +182,15 @@ def main() -> None:
             transactions.loc[train_indices],
             transactions.loc[test_indices],
         )
+        train_labels = labels.loc[train_indices]
+        negative_count = (train_labels == 0).sum()
+        positive_count = (train_labels == 1).sum()
+        scale_pos_weight = negative_count / positive_count
 
-        model = build_model(run_seed)
+        model = build_model(run_seed, scale_pos_weight)
         model.fit(
             train_rows[NUMERIC_FEATURES + CATEGORICAL_FEATURES],
-            labels.loc[train_indices],
+            train_labels,
         )
 
         fraud_scores = model.predict_proba(
@@ -190,10 +202,11 @@ def main() -> None:
         metrics = {
             "run": run_number,
             "random_state": run_seed,
-            "model": "RandomForestClassifier",
+            "model": "XGBClassifier",
             "train_test_split": "75/25",
             "train_rows": len(train_indices),
             "test_rows": len(test_indices),
+            "scale_pos_weight": scale_pos_weight,
             "accuracy": accuracy_score(y_test, predictions),
             "precision": precision_score(y_test, predictions, zero_division=0),
             "recall": recall_score(y_test, predictions, zero_division=0),
@@ -203,12 +216,8 @@ def main() -> None:
         }
         all_metrics.append(metrics)
 
-        predictions_file = (
-            RESULTS_DIR / f"random_forest_predictions_run_{run_number}.csv"
-        )
-        model_file = (
-            RESULTS_DIR / f"random_forest_fraud_model_run_{run_number}.joblib"
-        )
+        predictions_file = RESULTS_DIR / f"xgboost_predictions_run_{run_number}.csv"
+        model_file = RESULTS_DIR / f"xgboost_fraud_model_run_{run_number}.joblib"
         pd.DataFrame(
             {
                 "transaction_id": transactions.loc[test_indices, "transaction_id"],

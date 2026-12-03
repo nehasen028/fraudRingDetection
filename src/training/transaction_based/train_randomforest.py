@@ -1,12 +1,12 @@
-"""Train a logistic-regression model for transaction fraud detection."""
+"""Train random-forest models for transaction fraud detection."""
 
 from pathlib import Path
 
 import joblib
 import pandas as pd
 from sklearn.compose import ColumnTransformer
+from sklearn.ensemble import RandomForestClassifier
 from sklearn.impute import SimpleImputer
-from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import (
     accuracy_score,
     confusion_matrix,
@@ -17,12 +17,12 @@ from sklearn.metrics import (
 )
 from sklearn.model_selection import train_test_split
 from sklearn.pipeline import Pipeline
-from sklearn.preprocessing import OneHotEncoder, StandardScaler
+from sklearn.preprocessing import OneHotEncoder
 
 
-PROJECT_ROOT = Path(__file__).resolve().parents[2]
+PROJECT_ROOT = Path(__file__).resolve().parents[3]
 DATA_DIR = PROJECT_ROOT / "data" / "generated"
-RESULTS_DIR = PROJECT_ROOT / "results" / "logistic_regression"
+RESULTS_DIR = PROJECT_ROOT / "results" / "random_forest"
 
 SEED = 42
 TEST_SIZE = 0.25
@@ -114,12 +114,9 @@ def add_entity_frequency_features(
     return train_features, test_features
 
 
-def build_model() -> Pipeline:
+def build_model(random_state: int) -> Pipeline:
     numeric_pipeline = Pipeline(
-        steps=[
-            ("imputer", SimpleImputer(strategy="median")),
-            ("scaler", StandardScaler()),
-        ]
+        steps=[("imputer", SimpleImputer(strategy="median"))]
     )
     categorical_pipeline = Pipeline(
         steps=[
@@ -139,10 +136,11 @@ def build_model() -> Pipeline:
             ("preprocessing", preprocessing),
             (
                 "classification",
-                LogisticRegression(
-                    class_weight="balanced",
-                    max_iter=1000,
-                    random_state=SEED,
+                RandomForestClassifier(
+                    n_estimators=300,
+                    class_weight="balanced_subsample",
+                    n_jobs=-1,
+                    random_state=random_state,
                 ),
             ),
         ]
@@ -157,10 +155,10 @@ def main() -> None:
     labels = transactions["is_fraud"].astype(int)
 
     RESULTS_DIR.mkdir(parents=True, exist_ok=True)
-    metrics_file = RESULTS_DIR / "logistic_regression_metrics.csv"
+    metrics_file = RESULTS_DIR / "random_forest_metrics.csv"
     all_metrics = []
 
-    print("LOGISTIC REGRESSION FRAUD DETECTION")
+    print("RANDOM FOREST FRAUD DETECTION")
     print(f"Training runs: {TRAINING_RUNS}")
     print(f"Split per run: {1 - TEST_SIZE:.0%} train / {TEST_SIZE:.0%} test")
 
@@ -177,7 +175,7 @@ def main() -> None:
             transactions.loc[test_indices],
         )
 
-        model = build_model()
+        model = build_model(run_seed)
         model.fit(
             train_rows[NUMERIC_FEATURES + CATEGORICAL_FEATURES],
             labels.loc[train_indices],
@@ -192,7 +190,7 @@ def main() -> None:
         metrics = {
             "run": run_number,
             "random_state": run_seed,
-            "model": "LogisticRegression",
+            "model": "RandomForestClassifier",
             "train_test_split": "75/25",
             "train_rows": len(train_indices),
             "test_rows": len(test_indices),
@@ -206,10 +204,10 @@ def main() -> None:
         all_metrics.append(metrics)
 
         predictions_file = (
-            RESULTS_DIR / f"logistic_regression_predictions_run_{run_number}.csv"
+            RESULTS_DIR / f"random_forest_predictions_run_{run_number}.csv"
         )
         model_file = (
-            RESULTS_DIR / f"logistic_regression_fraud_model_run_{run_number}.joblib"
+            RESULTS_DIR / f"random_forest_fraud_model_run_{run_number}.joblib"
         )
         pd.DataFrame(
             {
