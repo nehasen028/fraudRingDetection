@@ -1,0 +1,77 @@
+FRAUD RING DETECTION - V2.1 FINAL PYTHON PACKAGE
+
+Purpose
+-------
+Reproducible end-to-end fraud-ring graph analysis and
+customer-level supervised modelling.
+
+Dataset version
+---------------
+V2_Revised_Dataset_V2_1
+
+Customers: 10,000
+Transactions: 30,000
+Known fraud-ring members: 307
+Known fraud rings: 50
+
+Pipeline
+--------
+1. Dataset loading and validation
+2. Unsupervised Graph A, Graph B and Graph C analysis
+3. Weighted and unweighted Louvain communities
+4. Behavioural similarity analysis
+5. Customer-level graph feature generation
+6. Baseline and Graph Enhanced supervised modelling
+7. Fourteen-model, five-fold group-aware CV screening
+8. Hyperparameter tuning
+9. Validation and threshold selection
+10. Final test evaluation
+11. Output generation and reproducibility comparison
+
+Final code corrections
+----------------------
+- Graph B and Graph C edge CSV column ordering aligned to V2.1.
+- Intermediate and final community network charts separated.
+- Fraud-ring co-occurrence network edge labels restored.
+- Co-occurrence network layout settings restored.
+- Chart-title newline formatting corrected.
+
+Verification evidence
+--------------------
+Final completed run:
+run_20261206_135900_825730
+
+Dataset validation: 32 / 32 checks passed
+Smoke tests: 5 passed
+CSV / GraphML matches: 73
+Presentation checks: 26 passed
+Binary artifacts present: 19
+Additional outputs without same-path references: 8
+Comparison failures: 0
+
+The numerical and graph-data comparison passed in the
+Google Colab environment used for final verification.
+
+Independent execution on another team member's computer
+has not yet been verified.
+
+How to run
+----------
+Install the requirements in the package instructions.
+
+From the project root, execute:
+
+python Fraud_Ring_Reproducible_Pipeline/src/run_pipeline.py --project-root .
+
+The pipeline creates a new timestamped folder under
+reproducible_runs.
+
+It does not replace the original numbered project folders.
+
+How to verify
+-------------
+After execution, run:
+
+python Fraud_Ring_Reproducible_Pipeline/src/verify_reproducibility.py --reference-root . --run-dir reproducible_runs/YOUR_RUN_FOLDER
+
+Review all comparison statuses before sign-off.

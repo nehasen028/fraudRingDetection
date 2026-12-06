@@ -1,0 +1,2 @@
+-r requirements_reproducible_pipeline.txt
+pytest==9.0.2

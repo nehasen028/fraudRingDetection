@@ -94,3 +94,34 @@ been certified.
 ## Dataset version
 
 `V2_Revised_Dataset_V2_1` — 307 ring members, 50 rings.
+
+<!-- BEGIN REPRODUCIBLE V2.1 PIPELINE -->
+## Reproducible V2.1 Python Pipeline
+
+The reproducible Python implementation, requirements, tests, and detailed
+instructions are in `Fraud_Ring_Reproducible_Pipeline/`.
+
+Install the pipeline dependencies from the repository root:
+
+```bash
+pip install -r Fraud_Ring_Reproducible_Pipeline/requirements_reproducible_pipeline.txt
+```
+
+Run the complete pipeline from the repository root:
+
+```bash
+python Fraud_Ring_Reproducible_Pipeline/src/run_pipeline.py --project-root .
+```
+
+Each execution writes its outputs to a new timestamped folder under
+`reproducible_runs/`. Existing numbered project folders are not overwritten.
+
+To verify a run against the reference project outputs:
+
+```bash
+python Fraud_Ring_Reproducible_Pipeline/src/verify_reproducibility.py --reference-root . --run-dir reproducible_runs/YOUR_RUN_FOLDER
+```
+
+The package's `README_REPRODUCIBLE_PIPELINE.md` contains further details.
+The versioned ZIP release is available under `releases/`.
+<!-- END REPRODUCIBLE V2.1 PIPELINE -->
