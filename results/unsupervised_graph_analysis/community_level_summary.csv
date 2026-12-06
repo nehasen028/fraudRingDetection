@@ -1,3 +1,0 @@
-approach,customer_count,edge_count,community_count,largest_community,average_community_size,modularity
-unweighted,10000,14451,1432,149,6.983240223463687,0.9726212510540979
-weighted,10000,14451,1420,154,7.042253521126761,0.9661698596223364

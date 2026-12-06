@@ -1,0 +1,21 @@
+Feature,Importance,Feature_Group,Feature_Set
+shared_device_is_shared,0.16788828,Shared Device/IP,Baseline
+shared_device_other_customer_count,0.10485804,Shared Device/IP,Baseline
+shared_ip_other_customer_count,0.10430231,Shared Device/IP,Baseline
+shared_ip_is_shared,0.08852464,Shared Device/IP,Baseline
+distinct_merchants,0.046191882,Transaction,Baseline
+transaction_amount_std,0.04344605,Transaction,Baseline
+average_transaction_amount,0.04235207,Transaction,Baseline
+occupation_Salaried,0.04153466,Customer,Baseline
+account_age_days,0.040531304,Customer,Baseline
+age,0.03912575,Customer,Baseline
+median_transaction_amount,0.038751815,Transaction,Baseline
+maximum_transaction_amount,0.03841048,Transaction,Baseline
+occupation_Self-employed,0.033796743,Customer,Baseline
+transaction_count,0.032956682,Transaction,Baseline
+occupation_Student,0.028736463,Customer,Baseline
+occupation_Business,0.027719978,Customer,Baseline
+nationality_Indian,0.025469745,Customer,Baseline
+has_transactions,0.025141038,Transaction,Baseline
+occupation_Other,0.017769378,Customer,Baseline
+nationality_Other,0.01249263,Customer,Baseline

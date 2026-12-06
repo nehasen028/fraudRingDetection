@@ -1,8 +1,0 @@
-fraud_ring_a,fraud_ring_b,source_customer,target_customer,community_id,shortest_path_customer_steps,connection_type,shared_identifier_count,shared_identifiers
-RING_004,RING_045,CUST_04792,CUST_09015,884,1,direct,1,DEV_04344
-RING_010,RING_031,CUST_00558,CUST_02820,976,13,indirect,0,
-RING_011,RING_041,CUST_08226,CUST_01564,875,2,indirect,0,
-RING_013,RING_033,CUST_02434,CUST_08410,1181,3,indirect,0,
-RING_016,RING_023,CUST_07185,CUST_07143,168,10,indirect,0,
-RING_016,RING_024,CUST_07185,CUST_06610,168,11,indirect,0,
-RING_023,RING_024,CUST_07143,CUST_06610,168,12,indirect,0,

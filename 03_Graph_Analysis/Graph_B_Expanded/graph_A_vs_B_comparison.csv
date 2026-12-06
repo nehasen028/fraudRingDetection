@@ -1,0 +1,4 @@
+Graph,Nodes,Edges,Connected_components,Communities,Largest_community,Average_community_size,Modularity,ARI_vs_Graph_A,Rings_fully_contained,Rings_split,Communities_with_multiple_known_rings
+Graph A - Device and IP,10000,13469,1325,1405,173,7.12,0.964889,1.0,40,10,16
+Graph B2,10000,21485,373,437,276,22.88,0.678904,0.084842,27,23,25
+Graph B3,10000,13513,1302,1381,147,7.24,0.962938,0.799235,40,10,13

@@ -1,0 +1,4 @@
+Model,F1-optimal threshold
+Gradient Boosting,0.17195315291092203
+XGBoost,0.7284718751907349
+Random Forest,0.24313220164710211

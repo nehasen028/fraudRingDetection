@@ -1,0 +1,30 @@
+Feature,Importance,Feature_Group,Feature_Set
+customer_direct_connection_count,0.14634335,Advanced Graph,Graph-Enhanced
+community_max_customer_degree,0.09847854,Advanced Graph,Graph-Enhanced
+customer_shared_identifier_connection_strength,0.07234737,Advanced Graph,Graph-Enhanced
+community_external_edge_count,0.05166122,Advanced Graph,Graph-Enhanced
+nationality_Other,0.047110677,Customer,Graph-Enhanced
+community_density,0.038119894,Advanced Graph,Graph-Enhanced
+community_size,0.037350807,Advanced Graph,Graph-Enhanced
+occupation_Salaried,0.03674602,Customer,Graph-Enhanced
+community_average_customer_degree,0.0343692,Advanced Graph,Graph-Enhanced
+community_internal_edge_count,0.029738296,Advanced Graph,Graph-Enhanced
+shared_device_other_customer_count,0.02964966,Shared Device/IP,Graph-Enhanced
+transaction_amount_std,0.026774285,Transaction,Graph-Enhanced
+customer_inverse_frequency_weighted_degree,0.026751636,Advanced Graph,Graph-Enhanced
+occupation_Self-employed,0.026408365,Customer,Graph-Enhanced
+shared_ip_other_customer_count,0.026276708,Shared Device/IP,Graph-Enhanced
+distinct_merchants,0.02562648,Transaction,Graph-Enhanced
+median_transaction_amount,0.025168246,Transaction,Graph-Enhanced
+average_transaction_amount,0.024701318,Transaction,Graph-Enhanced
+account_age_days,0.022703685,Customer,Graph-Enhanced
+occupation_Business,0.02214887,Customer,Graph-Enhanced
+maximum_transaction_amount,0.021678746,Transaction,Graph-Enhanced
+age,0.021490673,Customer,Graph-Enhanced
+nationality_Indian,0.020321503,Customer,Graph-Enhanced
+occupation_Student,0.019491054,Customer,Graph-Enhanced
+transaction_count,0.018836323,Transaction,Graph-Enhanced
+shared_ip_is_shared,0.017620768,Shared Device/IP,Graph-Enhanced
+shared_device_is_shared,0.016861377,Shared Device/IP,Graph-Enhanced
+occupation_Other,0.015224861,Customer,Graph-Enhanced
+has_transactions,0.0,Transaction,Graph-Enhanced

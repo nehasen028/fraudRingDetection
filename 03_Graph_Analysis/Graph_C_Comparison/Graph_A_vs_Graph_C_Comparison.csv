@@ -1,0 +1,8 @@
+Graph,Nodes,Edges,Connected_components,Communities,Largest_community,Average_community_size,Modularity,ARI_vs_Graph_A,Rings_fully_contained,Rings_split,Communities_with_multiple_known_rings
+Graph A - Device and IP,10000,13469,1325,1405,173,7.12,0.964889,1.0,40,10,16
+Behaviour_Only_0.0562,10000,6559,6793,6821,62,1.47,0.978908,-0.00024,0,50,18
+Graph C - Threshold 0.0562,10000,20023,580,649,219,15.41,0.802458,0.075791,19,31,29
+Behaviour_Only_0.1044,10000,13158,3713,3759,170,2.66,0.975969,-0.000101,0,50,42
+Graph C - Threshold 0.1044,10000,26619,226,289,361,34.6,0.697059,0.026189,12,38,34
+Behaviour_Only_0.1559,10000,20597,1813,1860,340,5.38,0.959691,8e-05,0,50,46
+Graph C - Threshold 0.1559,10000,34056,105,165,276,60.61,0.648725,0.009538,3,47,47

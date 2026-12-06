@@ -1,164 +1,96 @@
+# AI-Powered Fraud Ring Detection
 
-## Research Objective
+A project to identify potential fraud rings using customer
+relationship graphs, community detection and supervised
+machine learning.
 
-Traditional fraud detection models generally treat transactions as independent rows in a tabular dataset. This project investigates whether graph machine learning can improve fraud detection by modeling relationships between transactions and connected entities.
+## Final dataset: V2.1
 
-The system represents fraud-related data as a graph and applies GraphSAGE to learn node representations from neighboring nodes.
-We also explore other training models and do comparative analysis
+- Customers: 10,000
+- Transactions: 30,000
+- Known fraud ring members: 307
+- Known fraud rings: 50
 
+## Graph analysis
 
+- Customer nodes: 10,000
+- Graph edges: 13,469
+- Louvain communities: 1,405
+- Isolated customers: 661
+- Rings fully contained in one community: 40 of 50
+- Rings split across communities: 10
+- Communities containing known ring members: 41
+- Mixed communities: 16
 
-## Project Structure
+Known ring labels were used for evaluation, not to construct
+the graph or detect the communities.
 
-```text
-Graph-Fraud-Detection-AI/
-│
-├── src/
-│   ├── data_generator.py
-│   ├── graph_builder.py
-│   ├── prepare_pyg_data.py
-│   ├── visualize_fraud_ring.py
-│   ├── models/
-│   │   └── graphsage.py
-│   └── training/
-│       └── train_graphsage.py
-├── data/
-│   ├── raw/
-│   └── processed/
-│
-├── results/
-│   ├── graphsage_metrics.csv
-│   ├── graphsage_predictions.csv
-│   └── graphsage_training_history.csv
-│
-├── .gitignore
-├── requirements.txt
-└── README.md
-```
+## Group-aware data split
 
-## Project Setup
+| Partition | Customers | Ring members | Rings |
+|---|---:|---:|---:|
+| Train | 6,388 | 185 | 32 |
+| Validation | 1,596 | 43 | 6 |
+| Test | 2,016 | 79 | 12 |
 
-### Prerequisites
+Known fraud rings are kept within a single partition.
 
-- Git
-- Python 3.10 or newer
-- At least 8 GB of RAM is recommended
-- A virtual environment tool (the built-in `venv` module is used below)
+## Tuned five-fold group-aware cross-validation
 
-### 1. Clone the Repository
+Mean PR-AUC from the saved hyperparameter tuning results:
 
-Open a terminal and run:
+| Model | Baseline | Graph Enhanced | Change |
+|---|---:|---:|---:|
+| Logistic Regression | 0.1282 | 0.1730 | +34.9% |
+| Gradient Boosting | 0.1543 | 0.1579 | +2.3% |
+| XGBoost | 0.1280 | 0.1110 | -13.3% |
 
-```bash
-##git clone <url.git>
-git clone https://github.com/sheetal0101/fraudRingDetection.git
-cd FraudRing-Detection
-```
+Graph features did not improve every algorithm.
 
-### 2. Create and Activate a Virtual Environment
+## Held-out test results
 
-**Windows PowerShell:**
+Both models use thresholds selected on the validation dataset.
 
-```powershell
-python -m venv .venv
-.venv\Scripts\Activate.ps1
-```
+| Metric | Graph Enhanced Gradient Boosting | Graph Enhanced Logistic Regression |
+|---|---:|---:|
+| Threshold | 0.1666 | 0.8830 |
+| PR-AUC | 0.1681 | 0.2782 |
+| ROC-AUC | 0.8274 | 0.8338 |
+| Precision | 22.73% | 37.21% |
+| Recall | 6.33% | 20.25% |
+| F1 | 0.0990 | 0.2623 |
+| FPR | 0.88% | 1.39% |
+| TP / FP / FN / TN | 5 / 17 / 74 / 1,920 | 16 / 27 / 63 / 1,910 |
 
-If PowerShell blocks activation, use Command Prompt instead:
+The untouched test set contains 2,016 customers, including
+79 known ring members from 12 rings.
 
-```cmd
-.venv\Scripts\activate.bat
-```
+## Repository structure
 
-**macOS or Linux:**
+- `01_Datasets/` — final raw datasets
+- `02_Data_Validation/` — data and split validation
+- `03_Graph_Analysis/` — graph construction, communities and charts
+- `04_Supervised_Modelling/` — modelling datasets, models,
+  tuning and saved predictions
+- `05_Results_and_Documentation/` — metrics and project results
+- `06_Notebooks/` — notebooks pending final review
 
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-```
+## Other project material
 
-Confirm that the environment is active. Your terminal prompt should contain `(.venv)`.
+The existing `presentations/`, `projectDocuments/` and `src/`
+folders are retained from the previous repository structure.
 
-### 3. Install the Dependencies
+The presentation folder is not replaced in this update.
 
-Upgrade pip and install the project requirements:
+## Reproducibility note
 
-```bash
-python -m pip install --upgrade pip
-python -m pip install -r requirements.txt
-```
+This repository includes saved datasets, graph outputs,
+model artifacts, tuning results and predictions.
 
-The requirements include NumPy, pandas, NetworkX, Matplotlib, scikit-learn, PyTorch, PyTorch Geometric, and XGBoost.
+The end-to-end notebook is still under review. Exact
+independent reproduction of every saved output has not yet
+been certified.
 
-## Running the Project
+## Dataset version
 
-Run the pipeline from the repository root. The scripts must be run in this order:
-
-```bash
-python src/data_generator.py
-python src/graph_builder.py
-python src/prepare_pyg_data.py
-python src/training/train_graphsage.py
-python src/visualize_fraud_ring.py
-```
-
-The pipeline generates synthetic data in `data/`, creates graph and PyTorch Geometric data files in `data/processed/`, and writes the trained model and evaluation results to `results/`.
-
-Raw data and processed data directories are local and may not be tracked by Git. Do not add confidential or real customer data to this repository.
-
-## Saving and Committing Changes to GitHub
-
-Before making changes, confirm that Git is configured and create a feature branch:
-
-```bash
-git config --global user.name "Your Name"
-git config --global user.email "you@example.com"
-
-git switch -c feature/short-description
-```
-
-After updating files, review and commit your work:
-
-```bash
-git status
-git diff
-git add .
-git diff --staged
-git commit -m "Describe the change"
-```
-
-Push the branch to GitHub:
-
-```bash
-git push -u origin feature/short-description
-```
-
-The first push creates the branch on GitHub. Open the repository on GitHub, create a Pull Request from this branch into `main`, add a clear description, and request review before merging.
-
-To use an existing `main` branch instead of creating a feature branch, make sure it is current before committing:
-
-```bash
-git switch main
-git pull origin main
-```
-
-Then create a feature branch with `git switch -c feature/short-description` before continuing.
-
-## Reference Repo
-
-https://github.com/adnanmalik83/Graph-Fraud-Detection-AI
-
-
-## Why Graph Fraud Detection?
-
-Fraud frequently involves relationships and repeated behavioral patterns.
-
-Examples include:
-
-- Multiple transactions associated with the same device
-- Multiple customers associated with an entity
-- Repeated use of accounts or identifiers
-- Connected transaction activity
-- Fraud clusters within a transaction network
-
-A graph model can use these relationships in addition to transaction-level features.
+`V2_Revised_Dataset_V2_1` — 307 ring members, 50 rings.

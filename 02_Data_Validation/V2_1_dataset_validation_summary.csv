@@ -1,0 +1,33 @@
+Check,Observed,Expected,Status
+Customer row count,10000,10000,PASS
+Unique customer IDs,10000,10000,PASS
+Transaction row count,30000,30000,PASS
+Fraud ring member rows,307,307,PASS
+Unique fraud ring members,307,307,PASS
+Unique fraud rings,50,50,PASS
+No duplicate ring membership,0,0,PASS
+All ring members exist in customers,0,0,PASS
+Relationship row count,10000,10000,PASS
+Baseline modelling dataset: rows,10000,10000,PASS
+Baseline modelling dataset: unique customers,10000,10000,PASS
+Baseline modelling dataset: positive ring labels,307,307,PASS
+Baseline modelling dataset: customer coverage,0,0,PASS
+Graph-enhanced modelling dataset: rows,10000,10000,PASS
+Graph-enhanced modelling dataset: unique customers,10000,10000,PASS
+Graph-enhanced modelling dataset: positive ring labels,307,307,PASS
+Graph-enhanced modelling dataset: customer coverage,0,0,PASS
+Split assignment row count,10000,10000,PASS
+Split assignment unique customers,10000,10000,PASS
+Split assignment ring labels,307,307,PASS
+train split customer count,6388,6388,PASS
+train split ring members,185,185,PASS
+train split distinct rings,32,32,PASS
+validation split customer count,1596,1596,PASS
+validation split ring members,43,43,PASS
+validation split distinct rings,6,6,PASS
+test split customer count,2016,2016,PASS
+test split ring members,79,79,PASS
+test split distinct rings,12,12,PASS
+Fraud rings kept within a single split,1,1,PASS
+Baseline labels match group-aware assignments,0,0,PASS
+Graph enhanced labels match group-aware assignments,0,0,PASS
